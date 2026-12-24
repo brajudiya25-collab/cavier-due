@@ -1,0 +1,438 @@
+<!doctype html><html lang="gu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payment Collection • Cavier Statement Share</title><style>
+*{box-sizing:border-box}body{font-family:system-ui,"Segoe UI",Arial,sans-serif;margin:0;color:#17202a;background:#eef2f2}
+header{background:linear-gradient(135deg,#0f3d3e,#14524f);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800;letter-spacing:2px}.brand small{display:block;font-size:12px;letter-spacing:1px;color:#cfe3e2}
+.rdate{font-weight:700;letter-spacing:1px;color:#e8c877;text-align:right}
+main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:14px 16px;align-items:start;max-width:1280px;margin:auto}
+.panel{background:#fff;border:1px solid #d7e0e0;border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(15,61,62,.08)}
+h2{margin:0 0 10px;font-size:15px;letter-spacing:1px;color:#0f3d3e}.count{float:right;color:#5b6f73;font-size:13px}
+input,select{padding:9px;border:1px solid #b9c8c8;border-radius:7px;width:100%;margin-bottom:8px}
+button{padding:8px 14px;cursor:pointer;border:1px solid #0f3d3e;background:#0f3d3e;color:#fff;border-radius:7px;font-weight:600}
+button.wa{background:#1faa55;border-color:#1faa55}button.ghost{background:#fff;color:#0f3d3e}
+#plist{max-height:62vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.pbtn{display:flex;justify-content:space-between;gap:10px;text-align:left;background:#f7fafa;color:#17202a;border:1px solid #d7e0e0}
+.pbtn.sel{border-color:#0f3d3e;background:#e2efee;box-shadow:inset 3px 0 0 #c19a3d}
+.amt{white-space:nowrap;font-weight:800}.review{background:#fdecea;color:#b71c1c;border:1px solid #e5a09a;border-radius:10px;padding:0 7px;font-size:11px;font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:12px 0}
+.card{background:#f7fafa;border:1px solid #d7e0e0;border-radius:9px;padding:10px}.lab{font-size:11px;letter-spacing:1px;color:#5b6f73;font-weight:800;text-transform:uppercase}
+.val{font-size:18px;font-weight:800;margin-top:4px}.od{color:#b71c1c}.dt{color:#b26a00}.up{color:#1b7a43}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border:1px solid #d7e0e0;padding:7px;text-align:left}
+th{background:#0f3d3e;color:#fff;font-size:12px}.num{text-align:right}
+.pill{border-radius:10px;padding:1px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+.pill.Overdue{background:#fdecea;color:#b71c1c}.pill.DueToday{background:#fff3e0;color:#b26a00}.pill.Upcoming{background:#e8f6ec;color:#1b7a43}
+.pill.Enterdays,.pill.Unclassified{background:#f3e8fd;color:#6a1b9a}
+.guide{background:#fffaf0;border:1px solid #e8c877;border-radius:9px;padding:10px 12px;line-height:1.55;margin-top:14px}
+.pay{margin-top:18px;border:1.5px solid #0b6e63;padding:14px;background:#fff}.pay h3{margin:0 0 10px;color:#0b6e63;letter-spacing:1px}.paygrid{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}.bank{font-size:15px;line-height:1.7}.bank b{color:#0f3d3e}.paynow{display:inline-block;background:#1faa55;color:#fff;font-weight:800;padding:12px 22px;border-radius:8px;text-decoration:none;margin-top:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.center{max-width:420px;margin:60px auto;text-align:center}
+.err{color:#b71c1c;font-weight:700}
+/* Statement design — user ke PDF sample jaisa */
+.stmt{color:#17384f;background:#fff}
+.stmt-bar{background:#17384f;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;margin:-14px -14px 20px}
+.stmt-bar .co{font-size:17px;font-weight:800;letter-spacing:.4px}
+.stmt-bar .dt{font-size:13px;font-weight:800;letter-spacing:.6px;white-space:nowrap}
+.stmt-kicker{color:#0b6e63;font-size:13px;font-weight:800;letter-spacing:1.2px;margin:0 0 8px}
+.stmt-party{font-size:30px;line-height:1.15;font-weight:800;color:#17384f;margin:0 0 6px;overflow-wrap:anywhere}
+.stmt-terms{color:#5b7183;font-size:14px;margin:0 0 16px}
+.stmt-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 18px}
+.stmt-card{background:#eef3f7;padding:13px 14px;min-width:0}
+.stmt-card.mint{background:#e2f1ec}
+.stmt-card .lab{font-size:10.5px;letter-spacing:.8px;color:#5b7183;font-weight:800}
+.stmt-card .val{font-size:21px;font-weight:800;margin-top:7px;color:#17384f;overflow-wrap:anywhere}
+.stmt-card .val.teal{color:#0b6e63}.stmt-card .val.orange{color:#a63d00}
+.stmt-extra{color:#5b7183;font-size:12.5px;margin:-8px 0 14px}
+.stmt table{border-collapse:collapse;width:100%;font-size:13.5px;color:#17384f}
+.stmt th{background:#0b6e63;color:#fff;font-size:12.5px;font-weight:700;text-align:left;padding:9px 8px;border:none}
+.stmt td{padding:8px;border:none;text-align:left}
+.stmt tr.alt td{background:#eef3f7}
+.stmt .num{text-align:right;white-space:nowrap}
+.stmt td.pend{font-weight:800;color:#17384f}
+.stmt td.od{color:#a63d00}
+.stmt-foot{color:#5b7183;font-size:12px;margin-top:22px}
+@media(max-width:700px){.stmt-cards{grid-template-columns:repeat(2,1fr)}.stmt-party{font-size:23px}.stmt table{font-size:12px}}
+@media(max-width:900px){main{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}#plist{max-height:38vh}}
+@media print{header,#left,.noprint{display:none!important}body{background:#fff}main{display:block;padding:0}.panel{border:none;box-shadow:none;padding:0}.stmt-bar{margin:0 0 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.stmt th,.stmt-card,.stmt tr.alt td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<header><div class="brand">CAVIER BATH FITTINGS<small>Payment Collection · Statement Share · Read-only</small></div>
+<div class="rdate" id="rdate"></div></header>
+<div id="app"><p style="padding:20px">Data load ho raha hai…</p></div>
+<script>
+let DATA=null,sel=null,VIEW=[];
+const $=id=>document.getElementById(id);
+const fmt=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+function fmtDate(iso){if(!iso)return"Opening";const p=iso.split("-");return p[2]+" "+MON[+p[1]-1]+" "+p[0];}
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(pw,payload){
+ const enc=new TextEncoder();
+ const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);
+ const dk=new Uint8Array(await crypto.subtle.deriveBits(
+  {name:"PBKDF2",hash:"SHA-256",salt:b64d(payload.salt),iterations:payload.rounds},base,512));
+ const macKey=await crypto.subtle.importKey("raw",dk.slice(32),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ const salt=b64d(payload.salt),nonce=b64d(payload.nonce),cipher=b64d(payload.data);
+ const tagMsg=new Uint8Array(salt.length+nonce.length+cipher.length);
+ tagMsg.set(salt);tagMsg.set(nonce,salt.length);tagMsg.set(cipher,salt.length+nonce.length);
+ const tag=new Uint8Array(await crypto.subtle.sign("HMAC",macKey,tagMsg));
+ const expect=b64d(payload.tag);
+ if(tag.length!==expect.length||!tag.every((v,i)=>v===expect[i]))throw new Error("galat");
+ const encKey=await crypto.subtle.importKey("raw",dk.slice(0,32),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ const plain=new Uint8Array(cipher.length);let done=0,counter=0;
+ while(done<cipher.length){
+  const msg=new Uint8Array(nonce.length+4);msg.set(nonce);
+  new DataView(msg.buffer).setUint32(nonce.length,counter);
+  const block=new Uint8Array(await crypto.subtle.sign("HMAC",encKey,msg));
+  for(let i=0;i<block.length&&done<cipher.length;i++,done++)plain[done]=cipher[done]^block[i];
+  counter++;}
+ return JSON.parse(new TextDecoder().decode(plain));
+}
+async function boot(){
+ let payload;
+ try{payload=await(await fetch("data.json?t="+Date.now(),{cache:"no-store"})).json();}
+ catch(e){$("app").innerHTML='<div class="panel center"><h2>Data nahi mila</h2><p>Thodi der baad phir kholo.</p></div>';return;}
+ if(payload.off||payload.mode==="off"){
+  $("app").innerHTML='<div class="panel center"><h2>🔒 Ye link private hai</h2><p>Abhi statement band hai. Kripya Cavier office se sampark karo.</p></div>';return;}
+ if(payload.mode==="private"){
+  $("app").innerHTML=`<div class="panel center"><h2>🔒 Private Link</h2>
+   <p>Statement dekhne ke liye password dalo.</p>
+   <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+   <button onclick="unlock()">Statement Kholo</button><p class="err" id="pwerr"></p></div>`;
+  window._payload=payload;$("pw").focus();
+  $("pw").onkeydown=e=>{if(e.key==="Enter")unlock();};return;}
+ DATA=payload;render();
+}
+async function unlock(){
+ try{DATA=await decrypt($("pw").value,window._payload);render();}
+ catch(e){$("pwerr").textContent="Password galat hai, phir try karo.";}
+}
+function render(){
+ $("rdate").textContent=fmtDate(DATA.report_date);
+ $("app").innerHTML=`<main>
+ <section class="panel" id="left"><h2>Party list <span class="count" id="count"></span></h2>
+ <input id="q" placeholder="🔍 પાર્ટી શોધો… (Party search)" oninput="renderList()">
+ <select id="partySel" onchange="show(this.value)"></select>
+ <div id="plist"></div>
+ <p style="font-size:12px;color:#5b6f73">ફક્ત પસંદ કરેલી પાર્ટીઓ અહીં દેખાય છે.</p></section>
+ <section class="panel" id="stmt"></section></main>`;
+ renderList();
+}
+function renderList(){
+ const q=$("q").value.toLowerCase();
+ VIEW=DATA.parties.filter(p=>p.name.toLowerCase().includes(q));
+ $("count").textContent=VIEW.length+" / "+DATA.parties.length;
+ $("partySel").innerHTML=VIEW.map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join("");
+ $("plist").innerHTML=VIEW.map((p,i)=>`<button class="pbtn${p.name===sel?" sel":""}" onclick="showIdx(${i})">
+  <span>${esc(p.name)}${p.review?' <span class="review">Review</span>':""}</span>
+  <span class="amt">${fmt(p.total_pending)}</span></button>`).join("")||"<p>Koi party nahi mili.</p>";
+ if(!VIEW.find(p=>p.name===sel))sel=VIEW.length?VIEW[0].name:null;
+ if(sel){$("partySel").value=sel;show(sel);}else $("stmt").innerHTML="<h2>PARTY STATEMENT</h2><p>Party select karo.</p>";
+}
+function showIdx(i){show(VIEW[i].name);}
+function party(){return DATA.parties.find(p=>p.name===sel);}
+function show(name){sel=name;const p=party();if(!p)return;
+ if($("partySel").value!==name)$("partySel").value=name;
+ document.querySelectorAll(".pbtn").forEach((b,i)=>b.classList.toggle("sel",VIEW[i]&&VIEW[i].name===name));
+ const o={name:p.name,total:p.total_pending,overdue:p.overdue,due_today:p.due_today,
+  upcoming:p.upcoming,unclassified:p.unclassified,credit:p.credit,
+  day_limit:p.day_limit,report_date:DATA.report_date,review:p.review,bills:p.bills};
+ $("stmt").innerHTML=stmtHtml(o,paymentHtml(p))+`
+ <div class="actions noprint">
+ <button class="wa" onclick="waPdf()">💬 WhatsApp PDF Bhejo</button>
+ <button class="ghost" onclick="downloadPdf()">⬇ PDF Download</button>
+ <button class="ghost" onclick="printStmt()">👁 View / Print</button>
+ ${p.mobile?`<button class="ghost" onclick="waChat()">Text bhejo</button>`:""}</div>
+ <p id="waStatus" class="noprint" style="font-weight:700;color:#0b6e63"></p>
+ <div class="guide noprint">મોકલતા પહેલા પાર્ટીનું નામ, નંબર અને બાકી રકમ ચકાસો.
+ આ ફક્ત આંતરિક ઉપયોગ માટે છે. ફક્ત પસંદ કરેલી પાર્ટીનું PDF/Image મોકલો.</div>`;
+}
+function stmtObj(){const p=party();return{name:p.name,total:p.total_pending,
+ overdue:p.overdue,due_today:p.due_today,upcoming:p.upcoming,
+ unclassified:p.unclassified,credit:p.credit,day_limit:p.day_limit,
+ report_date:DATA.report_date,review:p.review,bills:p.bills};}
+async function waPdf(){const p=party();const o=stmtObj();
+ const blob=makeStatementPdf(o,DATA.payment||null);
+ const file=new File([blob],pdfFileName(p.name,DATA.report_date),{type:"application/pdf"});
+ await sharePdfFile(file,p.mobile||"",
+  "Namaste, "+p.name+" — aapka due statement PDF attach kar raha hun.",
+  m=>{$("waStatus").textContent=m;});}
+function downloadPdf(){const p=party();
+ const blob=makeStatementPdf(stmtObj(),DATA.payment||null);
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download=pdfFileName(p.name,DATA.report_date);a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+function stmtText(){const p=party();return `Namaste, ${p.name}\nCavier Bath Fittings due statement (${DATA.report_date}):\nTotal Pending: ${fmt(p.total_pending)}\nOverdue: ${fmt(p.overdue)}\nDue Today: ${fmt(p.due_today)}\nUpcoming: ${fmt(p.upcoming)}\nNet: ${fmt(p.net)}\nKripya payment ki vyavastha karein. Dhanyavaad.`;}
+function waChat(){const p=party();window.open("https://wa.me/"+p.mobile+"?text="+encodeURIComponent(stmtText()),"_blank");}
+function printStmt(){const p=party();const MON2=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+ const d=DATA.report_date.split("-");
+ document.title=`${p.name} - Due Statement ${d[2]}-${MON2[+d[1]-1]}-${d[0]}`;window.print();
+ setTimeout(()=>document.title="Payment Collection • Cavier Statement Share",500);}
+/* Statement design — user ke PDF sample jaisa (app + link dono) */
+const fmt2=n=>Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const MON3=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MONF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function fmtDateShort(iso){if(!iso)return"Opening";const p=String(iso).slice(0,10).split("-");
+ return (+p[2])+" "+MON3[+p[1]-1]+" "+p[0].slice(2);}
+function fmtDateCaps(iso){const p=String(iso).slice(0,10).split("-");
+ return (+p[2])+" "+MON3[+p[1]-1].toUpperCase()+" "+p[0];}
+function fmtDateLong(iso){const p=String(iso).slice(0,10).split("-");
+ return (+p[2])+" "+MONF[+p[1]-1]+" "+p[0];}
+function stmtHtml(o,payHtml){
+ const rows=o.bills.map((b,i)=>`<tr class="${i%2===0?"alt":""}"><td>${esc(b.invoice)}</td>
+ <td>${b.date?fmtDateShort(b.date):"Opening"}</td><td>${b.due_date?fmtDateShort(b.due_date):"—"}</td>
+ <td class="num">${fmt2(b.amount)}</td><td class="num pend">${fmt2(b.pending)}</td>
+ <td class="${b.status==="Overdue"?"od":""}">${esc(b.status||"")}</td>
+ <td class="num ${b.status==="Overdue"?"od":""}">${b.days===""||b.days==null?"":b.days}</td></tr>`).join("");
+ const extra=[o.unclassified>0?"Unclassified "+fmt2(o.unclassified):"",
+  o.credit<0?"Credit "+fmt2(o.credit):""].filter(Boolean).join(" &nbsp;·&nbsp; ");
+ return `<div class="stmt">
+ <div class="stmt-bar"><span class="co">CAVIER BATH FITTINGS LTD</span>
+ <span class="dt">${fmtDateCaps(o.report_date)}</span></div>
+ <p class="stmt-kicker">OUTSTANDING INVOICES ${o.review?'<span class="review noprint">Review</span>':""}</p>
+ <h1 class="stmt-party">${esc(o.name)}</h1>
+ <p class="stmt-terms">Payment terms &nbsp; ${o.day_limit==null?"Enter days":o.day_limit+" days"}</p>
+ <div class="stmt-cards">
+ <div class="stmt-card mint"><div class="lab">TOTAL PENDING</div><div class="val teal">${fmt2(o.total)}</div></div>
+ <div class="stmt-card"><div class="lab">OVERDUE</div><div class="val orange">${fmt2(o.overdue)}</div></div>
+ <div class="stmt-card"><div class="lab">DUE TODAY</div><div class="val">${fmt2(o.due_today)}</div></div>
+ <div class="stmt-card"><div class="lab">UPCOMING</div><div class="val">${fmt2(o.upcoming)}</div></div></div>
+ ${extra?`<p class="stmt-extra">${extra}</p>`:""}
+ <table><tr><th>Invoice no.</th><th>Bill date</th><th>Due date</th>
+ <th class="num">Bill amount</th><th class="num">Pending</th><th>Status</th>
+ <th class="num">Days late</th></tr>
+ ${rows||'<tr class="alt"><td colspan="7">Koi outstanding invoice nahi hai.</td></tr>'}</table>
+ <p class="stmt-foot">Please check the balances against your records as of ${fmtDateLong(o.report_date)}.</p>
+ ${payHtml||""}
+ </div>`;}
+/* Asli PDF file browser me bhi (link viewer ke liye), design PDF sample jaisa */
+function makeStatementPdf(o,pay){
+ const W=842,H=595,M=32,CW=W-2*M;
+ const NAVY=[.090,.220,.310],TEAL=[.043,.431,.388],MINT=[.890,.945,.925],
+  LIGHT=[.933,.953,.969],ORANGE=[.651,.239,0],GREY=[.357,.443,.514],
+  WHITE=[1,1,1],BLACK=[0,0,0];
+ const escPdf=s=>String(s??"").replace(/₹/g,"Rs.").replace(/[—–]/g,"-")
+  .replace(/[^\x20-\x7E]/g,"?").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+ const tw=(s,size,bold)=>{let w=0;for(const ch of String(s)){
+   if(" .,:/".includes(ch))w+=.278;else if(ch==="-")w+=.333;
+   else if(/\d/.test(ch))w+=.556;else if(/[A-Z]/.test(ch))w+=("IJ".includes(ch)?.333:.722);
+   else if("ijl".includes(ch))w+=.222;else if("mw".includes(ch))w+=.833;
+   else if("MW".includes(ch))w+=.944;else w+=.556;}
+  return w*size*(bold?1.04:1);};
+ const pages=[];let ops=[];
+ const rect=(x,yt,w,h,c)=>ops.push(`${c.map(v=>v.toFixed(3)).join(" ")} rg ${x.toFixed(1)} ${(H-yt-h).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`);
+ const text=(x,yt,s,size=11,bold=false,c=NAVY,align="left")=>{
+  if(align==="right")x-=tw(s,size,bold);
+  ops.push(`BT /${bold?"F2":"F1"} ${size} Tf ${c.map(v=>v.toFixed(3)).join(" ")} rg ${x.toFixed(1)} ${(H-yt).toFixed(1)} Td (${escPdf(s)}) Tj ET`);};
+ const cols=[["Invoice no.",M,"left"],["Bill date",M+150,"left"],["Due date",M+250,"left"],
+  ["Bill amount",M+475,"right"],["Pending",M+575,"right"],["Status",M+595,"left"],
+  ["Days late",M+CW-8,"right"]];
+ function header(first){
+  rect(0,0,W,52,NAVY);
+  text(M,34,"CAVIER BATH FITTINGS LTD",15,true,WHITE);
+  text(W-M,34,fmtDateCaps(o.report_date),12,true,WHITE,"right");
+  let y=84;text(M,y,"OUTSTANDING INVOICES",11,true,TEAL);y+=34;
+  let size=26;while(tw(o.name,size,true)>CW&&size>13)size--;
+  text(M,y,o.name,size,true,NAVY);y+=24;
+  text(M,y,"Payment terms   "+(o.day_limit==null?"Enter days":o.day_limit+" days"),12,false,GREY);
+  if(first){y+=18;
+   const cards=[["TOTAL PENDING",o.total,TEAL,MINT],["OVERDUE",o.overdue,ORANGE,LIGHT],
+    ["DUE TODAY",o.due_today,NAVY,LIGHT],["UPCOMING",o.upcoming,NAVY,LIGHT]];
+   const gap=6,cw=(CW-18)/4;
+   cards.forEach(([lab,val,colour,bg],i)=>{const x=M+i*(cw+gap);
+    rect(x,y,cw,58,bg);text(x+12,y+22,lab,9.5,true,GREY);
+    text(x+12,y+47,fmt2(val),17,true,colour);});
+   y+=58;
+   const extra=[o.unclassified>0?"Unclassified "+fmt2(o.unclassified):"",
+    o.credit<0?"Credit "+fmt2(o.credit):""].filter(Boolean).join("   ·   ");
+   if(extra){y+=16;text(M,y,extra,10,false,GREY);}}
+  return y+20;}
+ function tableHead(y){rect(M,y,CW,26,TEAL);
+  cols.forEach(([lab,x,align])=>text(x+(align==="left"?8:0),y+18,lab,10.5,true,WHITE,align));
+  return y+26;}
+ const footer=()=>text(M,H-28,"Please check the balances against your records as of "+
+  fmtDateLong(o.report_date)+".",10,false,GREY);
+ let y=tableHead(header(true)),alt=true;
+ const bills=[...o.bills].sort((a,b)=>String(a.date||"0000").localeCompare(String(b.date||"0000")));
+ if(!bills.length){rect(M,y,CW,24,LIGHT);
+  text(M+8,y+17,"Koi outstanding invoice nahi hai.",11,false,NAVY);y+=24;}
+ for(const b of bills){
+  if(y+24>H-52){footer();pages.push(ops);ops=[];y=tableHead(header(false));alt=true;}
+  if(alt)rect(M,y,CW,24,LIGHT);alt=!alt;
+  const od=b.status==="Overdue";
+  const vals=[[String(b.invoice),NAVY,false],
+   [b.date?fmtDateShort(b.date):"Opening",NAVY,false],
+   [b.due_date?fmtDateShort(b.due_date):"-",NAVY,false],
+   [fmt2(b.amount),NAVY,false],[fmt2(b.pending),NAVY,true],
+   [String(b.status||""),od?ORANGE:NAVY,false],
+   [b.days===""||b.days==null?"":String(b.days),od?ORANGE:NAVY,false]];
+  cols.forEach(([lab,x,align],i)=>text(x+(align==="left"?8:0),y+17,vals[i][0],11,vals[i][2],vals[i][1],align));
+  y+=24;}
+ if(pay&&(pay.upi_id||pay.account_number)){
+  if(y+230>H-40){pages.push(ops);ops=[];y=header(false);}
+  y+=22;text(M,y,"Please check the balances against your records as of "+
+   fmtDateLong(o.report_date)+".",10,false,GREY);
+  y+=26;text(M,y,"PAYMENT KARO",13,true,TEAL);y+=14;
+  if(pay.upi_id){try{
+   const intent="upi://pay?pa="+encodeURIComponent(pay.upi_id)+
+    "&pn="+encodeURIComponent(pay.payee_name||"CAVIER BATH FITTINGS")+
+    "&am="+Math.max(Number(o.total||0),0).toFixed(2)+"&cu=INR";
+   const m=qrMatrix(intent),n=m.length,cell=130/(n+8);
+   rect(M,y,cell*(n+8),cell*(n+8),WHITE);
+   m.forEach((row,ry)=>row.forEach((d,rx)=>{if(d)rect(M+(rx+4)*cell,y+(ry+4)*cell,cell,cell,BLACK);}));
+   text(M,y+cell*(n+8)+16,"UPI QR scan karo: "+fmt2(o.total),10,true,NAVY);
+  }catch(e){}}
+  let by=y+16;const bx=M+180;
+  text(bx,by,"Bank Transfer / NEFT / NetBanking:",11,true,NAVY);by+=20;
+  [["Bank",pay.bank_name],["Account No.",pay.account_number],["IFSC",pay.ifsc],
+   ["Branch",pay.branch],["Account Name",pay.payee_name],["UPI ID",pay.upi_id]]
+   .filter(r=>r[1]).forEach(r=>{text(bx,by,r[0]+": "+r[1],11,false,NAVY);by+=18;});}
+ if(!(pay&&(pay.upi_id||pay.account_number)))footer();
+ pages.push(ops);
+ const objs=["<< /Type /Catalog /Pages 2 0 R >>","",
+  "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"];
+ const kids=[];
+ for(const pageOps of pages){
+  const content=pageOps.join("\n");
+  objs.push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  const cid=objs.length;
+  objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] `+
+   `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cid} 0 R >>`);
+  kids.push(objs.length+" 0 R");}
+ objs[1]=`<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${kids.length} >>`;
+ let pdf="%PDF-1.4\n";const offsets=[];
+ objs.forEach((body,i)=>{offsets.push(pdf.length);
+  pdf+=`${i+1} 0 obj\n${body}\nendobj\n`;});
+ const xref=pdf.length;
+ pdf+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;
+ offsets.forEach(off=>pdf+=String(off).padStart(10,"0")+" 00000 n \n");
+ pdf+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+ return new Blob([pdf],{type:"application/pdf"});}
+function pdfFileName(name,reportDate){const p=String(reportDate).slice(0,10).split("-");
+ return `${name} - Due Statement ${p[2]}-${MON3[+p[1]-1]}-${p[0]}.pdf`;}
+async function sharePdfFile(file,mobile,textMsg,statusFn){
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:file.name});return "shared";}
+  catch(e){if(e&&e.name==="AbortError")return "cancelled";}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(file);
+ a.download=file.name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ if(mobile)window.open("https://wa.me/"+mobile+"?text="+
+  encodeURIComponent(textMsg||"Namaste, aapka due statement PDF attach kar raha hun."),"_blank");
+ if(statusFn)statusFn("PDF download ho gaya hai — WhatsApp chat me 📎 attach karke wahi PDF bhej do.");
+ return "downloaded";}
+// QR Code (byte mode, EC-M, version 1-10, mask 0) — vendored, koi CDN nahi.
+const QR_M={1:[26,10,[[1,16]]],2:[44,16,[[1,28]]],3:[70,26,[[1,44]]],
+4:[100,18,[[2,32]]],5:[134,24,[[2,43]]],6:[172,16,[[4,27]]],
+7:[196,18,[[4,31]]],8:[242,22,[[2,38],[2,39]]],9:[292,22,[[3,36],[2,37]]],
+10:[346,26,[[4,43],[1,44]]]};
+const QR_ALIGN={1:[],2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],
+7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50]};
+const QR_REM={1:0,2:7,3:7,4:7,5:7,6:7,7:0,8:0,9:0,10:0};
+const GF_EXP=new Array(512),GF_LOG=new Array(256);
+{let x=1;for(let i=0;i<255;i++){GF_EXP[i]=x;GF_LOG[x]=i;x<<=1;if(x&0x100)x^=0x11D;}
+ for(let i=255;i<512;i++)GF_EXP[i]=GF_EXP[i-255];}
+const gfMul=(a,b)=>(a&&b)?GF_EXP[GF_LOG[a]+GF_LOG[b]]:0;
+function rsDivisor(deg){const r=new Array(deg-1).fill(0).concat([1]);let root=1;
+ for(let i=0;i<deg;i++){for(let j=0;j<r.length;j++){r[j]=gfMul(r[j],root);
+  if(j+1<r.length)r[j]^=r[j+1];}root=gfMul(root,2);}return r;}
+function rsRemainder(data,div){const r=new Array(div.length).fill(0);
+ for(const b of data){const f=b^r.shift();r.push(0);
+  div.forEach((c,i)=>r[i]^=gfMul(c,f));}return r;}
+function qrMatrix(text){
+ const data=[...new TextEncoder().encode(text)];let version=0;
+ for(let v=1;v<=10;v++){const dcw=QR_M[v][2].reduce((s,[n,d])=>s+n*d,0);
+  if(4+(v>=10?16:8)+data.length*8<=dcw*8){version=v;break;}}
+ if(!version)throw new Error("QR data bahut lamba hai");
+ const[total,ecLen,groups]=QR_M[version];
+ const dataCwTotal=groups.reduce((s,[n,d])=>s+n*d,0);
+ const bits=[];const put=(val,n)=>{for(let i=n-1;i>=0;i--)bits.push((val>>i)&1);};
+ put(4,4);put(data.length,version>=10?16:8);data.forEach(b=>put(b,8));
+ const cap=dataCwTotal*8;
+ for(let i=0;i<Math.min(4,cap-bits.length);i++)bits.push(0);
+ while(bits.length%8)bits.push(0);
+ const dcw=[];for(let i=0;i<bits.length;i+=8){let b=0;
+  for(let j=0;j<8;j++)b=(b<<1)|bits[i+j];dcw.push(b);}
+ let pad=0xEC;while(dcw.length<dataCwTotal){dcw.push(pad);pad^=0xEC^0x11;}
+ const blocks=[];let pos=0;const div=rsDivisor(ecLen);
+ for(const[count,each]of groups)for(let k=0;k<count;k++){
+  const block=dcw.slice(pos,pos+each);pos+=each;
+  blocks.push([block,rsRemainder(block,div)]);}
+ const codewords=[];
+ for(let i=0;i<Math.max(...blocks.map(b=>b[0].length));i++)
+  for(const[block]of blocks)if(i<block.length)codewords.push(block[i]);
+ for(let i=0;i<ecLen;i++)for(const[,ec]of blocks)codewords.push(ec[i]);
+ const dbits=[];codewords.forEach(cw=>{for(let i=7;i>=0;i--)dbits.push((cw>>i)&1);});
+ for(let i=0;i<QR_REM[version];i++)dbits.push(0);
+ const size=version*4+17;
+ const mod=Array.from({length:size},()=>new Array(size).fill(null));
+ const set=(x,y,v)=>{if(x>=0&&x<size&&y>=0&&y<size)mod[y][x]=v;};
+ for(const[cx,cy]of[[3,3],[size-4,3],[3,size-4]])
+  for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+   const d=Math.max(Math.abs(dx),Math.abs(dy));set(cx+dx,cy+dy,d!==2&&d!==4);}
+ for(const cy of QR_ALIGN[version])for(const cx of QR_ALIGN[version]){
+  if(mod[cy][cx]!==null)continue;
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)
+   set(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);}
+ for(let i=0;i<size;i++){
+  if(mod[6][i]===null)mod[6][i]=i%2===0;
+  if(mod[i][6]===null)mod[i][6]=i%2===0;}
+ for(let i=0;i<9;i++){
+  if(mod[8][i]===null)mod[8][i]=false;
+  if(mod[i][8]===null)mod[i][8]=false;}
+ for(let i=0;i<8;i++){
+  if(mod[8][size-1-i]===null)mod[8][size-1-i]=false;
+  if(mod[size-1-i][8]===null)mod[size-1-i][8]=false;}
+ mod[size-8][8]=true;
+ if(version>=7){let rem=version;
+  for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>11)*0x1F25);
+  const vb=(version<<12)|rem;
+  for(let i=0;i<18;i++){const bit=((vb>>i)&1)===1;
+   mod[Math.floor(i/3)][size-11+i%3]=bit;
+   mod[size-11+i%3][Math.floor(i/3)]=bit;}}
+ let idx=0,up=true;
+ for(let col=size-1;col>=1;col-=2){
+  if(col===6)col=5;
+  const rows=up?[...Array(size).keys()].reverse():[...Array(size).keys()];
+  for(const row of rows)for(const c of[col,col-1]){
+   if(mod[row][c]===null){let bit=idx<dbits.length?dbits[idx++]:0;
+    if((row+c)%2===0)bit^=1;mod[row][c]=!!bit;}}
+  up=!up;}
+ let rem=0;for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>9)*0x537);
+ const fb=(0<<10|rem)^0x5412;const fbit=i=>((fb>>i)&1)===1;
+ for(let i=0;i<6;i++)mod[i][8]=fbit(i);
+ mod[7][8]=fbit(6);mod[8][8]=fbit(7);mod[8][7]=fbit(8);
+ for(let i=9;i<15;i++)mod[8][14-i]=fbit(i);
+ for(let i=0;i<8;i++)mod[8][size-1-i]=fbit(i);
+ for(let i=8;i<15;i++)mod[size-15+i][8]=fbit(i);
+ mod[size-8][8]=true;
+ return mod;
+}
+function qrSvg(text,px=220){const m=qrMatrix(text),n=m.length,q=4,t=n+q*2;
+ let path="";m.forEach((row,y)=>row.forEach((d,x)=>{if(d)path+=`M${x+q} ${y+q}h1v1h-1z`;}));
+ return `<svg width="${px}" height="${px}" viewBox="0 0 ${t} ${t}" role="img" aria-label="UPI QR code"><rect width="${t}" height="${t}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`;}
+
+function upiIntent(amount){const pay=DATA&&DATA.payment;
+ if(!pay||!pay.upi_id)return "";
+ return "upi://pay?pa="+encodeURIComponent(pay.upi_id)+
+  "&pn="+encodeURIComponent(pay.payee_name||"CAVIER BATH FITTINGS")+
+  "&am="+Math.max(Number(amount||0),0).toFixed(2)+"&cu=INR";}
+function paymentHtml(p){const pay=(typeof DATA!=="undefined"&&DATA&&DATA.payment)||
+  (typeof SETTINGS!=="undefined"&&SETTINGS&&SETTINGS.payment_enabled?SETTINGS:null);
+ if(!pay||(!pay.upi_id&&!pay.account_number))return "";
+ const intent=pay.upi_id?upiIntent(p.total_pending??p.outstanding):"";
+ let qr="";try{if(intent)qr=qrSvg(intent,210);}catch(e){}
+ const bank=[["Bank",pay.bank_name],["Account No.",pay.account_number],
+  ["IFSC",pay.ifsc],["Branch",pay.branch],
+  ["Account Name",pay.payee_name]].filter(r=>r[1])
+  .map(r=>`<div><b>${r[0]}:</b> ${esc(r[1])}</div>`).join("");
+ return `<section class="pay"><h3>💳 PAYMENT KARO / ચુકવણી કરો</h3>
+ <div class="paygrid">${qr?`<div style="text-align:center">${qr}
+  <div style="font-size:13px;font-weight:700">UPI QR scan karo<br>${fmt(p.total_pending??p.outstanding)}</div>
+  <a class="paynow" href="${intent}">▶ Pay Now (UPI App)</a></div>`:""}
+ ${bank?`<div class="bank"><b>Bank Transfer / NEFT / NetBanking:</b>${bank}
+  <div style="font-size:13px;color:#5b6f73">Apne bank app/netbanking se upar wale account me transfer karo.</div></div>`:""}
+ </div></section>`;}
+
+boot();
+</script></body></html>
